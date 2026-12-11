@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menghubungi WhatsApp…</title>
+
+  <!-- Fallback kalau JS tak jalan -->
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=https://api.whatsapp.com/send?phone=60105675568&text=Hai%20saya%20nak%20print%20bunting%20banner%20murah">
+  </noscript>
+
+  <style>
+    body { font-family: system-ui, sans-serif; display:grid; place-items:center;
+           min-height:100vh; margin:0; background:#f8fafc; color:#334155; }
+    .box { text-align:center; padding:24px; }
+    .loader { width:38px; height:38px; border:4px solid #e2e8f0; border-top-color:#25D366;
+              border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 16px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    a { color:#25D366; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="loader"></div>
+    <p>Menghubungi WhatsApp…</p>
+    <p><a id="fallback" href="#">Klik sini jika tidak bergerak</a></p>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Bina URL WhatsApp
+      const message  = encodeURIComponent("Hai saya nak print bunting banner murah");
+      const whatsapp = `https://api.whatsapp.com/send?phone=60105675568&text=${message}`;
+
+      // 2. Set cookie kalau user baru
+      //    ⚠️ Guna cookie sahaja — HttpOnly TAK boleh di-set dari JS
+      const hasCookie = document.cookie
+        .split("; ")
+        .some(c => c.startsWith("user_id="));
+
+      if (!hasCookie) {
+        const uid = (crypto.randomUUID && crypto.randomUUID()) ||
+                    (Date.now() + "-" + Math.random().toString(36).slice(2));
+        document.cookie =
+          `user_id=${uid}; Path=/; SameSite=Lax; Max-Age=31536000` +
+          (location.protocol === "https:" ? "; Secure" : "");
+      }
+
+      // 3. (Pilihan) Kira klik — hantar ke endpoint Worker/API
+      //    fetch("/api/count", { method: "POST", keepalive: true }).catch(()=>{});
+
+      // 4. Link fallback + redirect
+      document.getElementById("fallback").href = whatsapp;
+      window.location.replace(whatsapp);
+    })();
+  </script>
+</body>
+</html>
